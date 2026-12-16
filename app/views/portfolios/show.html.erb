@@ -1,0 +1,44 @@
+<% content_for :title, "#{@portfolio.name} · Portfolio Studio" %>
+<% rows = @snapshot.fetch(:rows).sort_by { |row| row.fetch(:symbol) } %>
+<main class="dashboard">
+  <header class="page-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">P</span> Portfolio Studio</div>
+    <span class="demo-label">Investment workspace <span aria-hidden="true">/</span> Demo</span>
+  </header>
+
+  <%= turbo_frame_tag "portfolio_dashboard" do %>
+    <div data-controller="portfolio-form" data-portfolio-form-dirty-value="<%= @holding_inputs.present? %>">
+      <section class="page-title">
+        <div>
+          <p class="eyebrow">YOUR INVESTMENTS, IN BALANCE</p>
+          <h1><%= @portfolio.name %></h1>
+          <p class="muted">Review your holdings, refine your allocation, and plan your next move.</p>
+          <% if @portfolio.demo? %>
+            <p class="demo-price-note">Demo portfolio · Fictional prices · No live market data</p>
+          <% end %>
+        </div>
+        <span class="currency-label">USD <span>Single currency</span></span>
+      </section>
+
+      <% if flash[:notice] %>
+        <div class="message message-success" role="status"><%= flash[:notice] %></div>
+      <% end %>
+      <% if @portfolio.errors.any? %>
+        <div class="message message-error" role="alert">
+          <strong>Changes were not saved.</strong>
+          <ul><% @portfolio.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+          <p>Review your inputs. All saved values remain unchanged.</p>
+        </div>
+      <% end %>
+      <% if @rebalance_error %>
+        <div class="message message-error" role="alert"><strong>Unable to calculate rebalance.</strong> <%= @rebalance_error %></div>
+      <% end %>
+
+      <%= render "summary" %>
+      <%= render "allocation_comparison", rows: rows %>
+      <%= render "holdings_form", rows: rows %>
+      <%= render "rebalance_proposal" %>
+      <p class="dashboard-footnote">A planning tool for fractional shares. No fees, taxes, or external capital are included.</p>
+    </div>
+  <% end %>
+</main>

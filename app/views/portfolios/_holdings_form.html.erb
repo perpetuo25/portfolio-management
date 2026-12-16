@@ -1,0 +1,33 @@
+<section class="panel holdings-card" aria-labelledby="holdings-title">
+  <div class="section-heading">
+    <div><h2 id="holdings-title">Holdings &amp; targets</h2><p class="section-description">Edit your inputs. Market values and charts reflect saved data.</p></div>
+    <span class="pending-label" data-portfolio-form-target="pending" role="status" hidden>Unsaved changes</span>
+  </div>
+  <% if rows.empty? %>
+    <p class="empty-state">No holdings or target instruments are available for this portfolio.</p>
+  <% else %>
+    <%= form_with url: portfolio_path(@portfolio), method: :patch, data: { action: "input->portfolio-form#markDirty" } do %>
+      <div class="table-scroll" role="region" aria-label="Editable holdings" tabindex="0">
+        <table class="holdings-table">
+          <thead><tr><th scope="col">Symbol</th><th scope="col">Shares</th><th scope="col">Current price <span>USD</span></th><th scope="col">Market value</th><th scope="col">Current weight</th><th scope="col">Target weight <span>%</span></th></tr></thead>
+          <tbody>
+            <% rows.each_with_index do |row, index| %>
+              <% prefix = "portfolio[holdings][]" %>
+              <tr>
+                <th scope="row"><span class="symbol-cell"><span class="asset-dot" style="--asset-color: <%= asset_color(index) %>" aria-hidden="true"></span><%= row.fetch(:symbol) %></span>
+                  <%= hidden_field_tag "#{prefix}[stock_id]", row.fetch(:stock_id), id: nil %>
+                </th>
+                <td><%= number_field_tag "#{prefix}[quantity]", holding_input(row, :quantity), id: "quantity_#{row.fetch(:stock_id)}", min: 0, step: "any", required: true, aria: { label: "#{row.fetch(:symbol)} shares" } %></td>
+                <td><%= number_field_tag "#{prefix}[last_price]", holding_input(row, :last_price), id: "price_#{row.fetch(:stock_id)}", min: "0.000000000001", step: "any", required: true, aria: { label: "#{row.fetch(:symbol)} current price" } %></td>
+                <td class="numeric"><%= usd(row.fetch(:market_value)) %></td>
+                <td class="numeric muted"><%= weight_label(row[:current_weight]) %></td>
+                <td><div class="percentage-input"><%= number_field_tag "#{prefix}[target_percentage]", holding_input(row, :target_percentage), id: "target_#{row.fetch(:stock_id)}", min: 0, max: 100, step: "0.0000000001", required: true, aria: { label: "#{row.fetch(:symbol)} target percentage" } %><span aria-hidden="true">%</span></div></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="form-footer"><p>Prices are shared across portfolios. Targets support up to 10 decimal places and must total 100%.</p><%= submit_tag "Save changes", class: "button button-secondary", data: { turbo_submits_with: "Saving…" } %></div>
+    <% end %>
+  <% end %>
+</section>

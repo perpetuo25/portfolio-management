@@ -1,0 +1,21 @@
+<section class="summary-grid" aria-label="Portfolio summary">
+  <div class="panel summary-card total-card">
+    <span class="metric-label">Portfolio value</span>
+    <strong class="portfolio-value" id="portfolio-value"><%= usd(@snapshot.fetch(:total_value)) %></strong>
+    <span class="metric-note">Total invested market value <span>USD</span></span>
+  </div>
+  <div class="panel summary-card">
+    <span class="metric-label">Instruments</span>
+    <strong class="metric-value"><%= @snapshot.fetch(:rows).size %></strong>
+    <span class="metric-note">Held and target investments</span>
+  </div>
+  <div class="panel summary-card">
+    <span class="metric-label">Target allocation</span>
+    <strong class="metric-value"><%= weight_label(@snapshot.fetch(:target_total)) %></strong>
+    <% if @snapshot.fetch(:target_total) == 1 %>
+      <span class="status-label"><span class="status-dot" aria-hidden="true"></span> Allocation complete</span>
+    <% else %>
+      <span class="status-label status-warning">Target allocation must total 100%</span>
+    <% end %>
+  </div>
+</section>

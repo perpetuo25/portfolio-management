@@ -1,0 +1,8 @@
+<section class="allocation-grid" aria-label="Allocation comparison">
+  <%= render "donut_chart", rows: rows, title: "Current allocation", subtitle: "Where your capital is invested today",
+    key: :current_weight, chart_id: "current-allocation", valid: @snapshot.fetch(:total_value).positive?,
+    empty_text: "No invested capital" %>
+  <%= render "donut_chart", rows: rows, title: "Target allocation", subtitle: "The distribution you are aiming for",
+    key: :target_weight, chart_id: "target-allocation", valid: @snapshot.fetch(:target_total) == 1,
+    empty_text: "Target must total 100%" %>
+</section>

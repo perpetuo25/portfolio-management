@@ -1,0 +1,43 @@
+<section class="panel proposal-card" aria-labelledby="proposal-title">
+  <div class="section-heading">
+    <div><p class="eyebrow">PLAN YOUR NEXT MOVE</p><h2 id="proposal-title">Rebalance proposal</h2><p class="section-description">Suggested trades only. No orders are executed.</p></div>
+    <%= button_to "Calculate rebalance", rebalance_portfolio_path(@portfolio), method: :post,
+      class: "button button-primary", disabled: @snapshot.fetch(:target_total) != 1,
+      data: { portfolio_form_target: "calculate", turbo_submits_with: "Calculating…" } %>
+  </div>
+  <p class="pending-message" data-portfolio-form-target="pendingMessage" hidden>Save your changes before calculating a new proposal.</p>
+  <div data-portfolio-form-target="proposal" aria-live="polite">
+    <% unless @operations.nil? %>
+      <div class="trade-totals">
+        <div><span class="metric-label">Total buys</span><strong class="buy-text" id="total-buys"><%= usd(@trade_totals.fetch("BUY")) %></strong></div>
+        <div><span class="metric-label">Total sells</span><strong class="sell-text" id="total-sells"><%= usd(@trade_totals.fetch("SELL")) %></strong></div>
+        <p>Sales fund purchases.<br>No additional capital required.</p>
+      </div>
+    <% end %>
+    <% if @operations.nil? %>
+      <div class="proposal-placeholder"><span class="proposal-icon" aria-hidden="true">⇄</span><h3>Your next move, calculated.</h3><p>Calculate a rebalance to see suggested trades based on your saved holdings and targets.</p></div>
+    <% elsif @operations.empty? %>
+      <div class="message message-success" role="status">
+        <% if @snapshot.fetch(:total_value).zero? %>
+          <strong>No invested capital to rebalance.</strong> Add a positive share quantity and save your changes to get started.
+        <% else %>
+          <strong>Your portfolio is already balanced.</strong> No trades are needed for your current targets.
+        <% end %>
+      </div>
+    <% else %>
+      <div class="table-scroll" role="region" aria-label="Recommended trades" tabindex="0">
+        <table class="trades-table"><thead><tr><th scope="col">Symbol</th><th scope="col">Action</th><th scope="col">Shares</th><th scope="col">Amount <span>USD</span></th></tr></thead>
+          <tbody><% @operations.each do |operation| %>
+            <tr data-stock-id="<%= operation.fetch(:stock_id) %>" data-action="<%= operation.fetch(:action) %>">
+              <th scope="row"><%= operation.fetch(:symbol) %></th>
+              <td><span class="trade-badge <%= operation.fetch(:action) == "BUY" ? "trade-buy" : "trade-sell" %>"><%= operation.fetch(:action) %></span></td>
+              <td class="numeric" title="<%= decimal_input(operation.fetch(:quantity)) %>"><%= compact_decimal(operation.fetch(:quantity)) %></td>
+              <td class="numeric" title="<%= decimal_input(operation.fetch(:amount)) %>"><%= usd(operation.fetch(:amount)) %></td>
+            </tr>
+          <% end %></tbody>
+        </table>
+      </div>
+      <p class="table-footnote">Display values are rounded. Full decimal precision is retained in the calculation.</p>
+    <% end %>
+  </div>
+</section>
